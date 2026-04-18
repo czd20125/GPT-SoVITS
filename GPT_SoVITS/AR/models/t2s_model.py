@@ -910,7 +910,14 @@ class Text2SemanticDecoder(nn.Module):
                 print("use early stop num:", early_stop_num)
                 stop = True
 
-            if torch.argmax(logits, dim=-1)[0] == self.EOS or samples[0, 0] == self.EOS:
+            # 注释掉 EOS 检查以生成更长音频（会失去自然的停顿感）
+            # if torch.argmax(logits, dim=-1)[0] == self.EOS or samples[0, 0] == self.EOS:
+            #     stop = True
+            #     y=y[:, :-1]
+            #     token_counter -= 1
+
+            # 改为：只在实际生成足够多的 token 后才允许 EOS 停止
+            if (y.shape[1] - prefix_len) > 50 and (torch.argmax(logits, dim=-1)[0] == self.EOS or samples[0, 0] == self.EOS):
                 stop = True
                 y=y[:, :-1]
                 token_counter -= 1

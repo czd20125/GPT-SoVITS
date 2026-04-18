@@ -193,3 +193,7 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# Downloaded pretrained models (20GB+)
+GPT_SoVITS/XXXXRT/
+GPT_SoVITS/temp_models/

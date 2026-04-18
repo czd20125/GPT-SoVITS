@@ -1211,8 +1211,9 @@ parser.add_argument("-mt", "--media_type", type=str, default="wav", help="音频
 parser.add_argument("-st", "--sub_type", type=str, default="int16", help="音频数据类型, int16 / int32")
 parser.add_argument("-cp", "--cut_punc", type=str, default="", help="文本切分符号设定, 符号范围,.;?!、，。？！；：…")
 # 切割常用分句符为 `python ./api.py -cp ".?!。？！"`
-parser.add_argument("-hb", "--hubert_path", type=str, default=g_config.cnhubert_path, help="覆盖config.cnhubert_path")
-parser.add_argument("-b", "--bert_path", type=str, default=g_config.bert_path, help="覆盖config.bert_path")
+script_dir = os.path.dirname(os.path.abspath(__file__))
+parser.add_argument("-hb", "--hubert_path", type=str, default=os.path.join(script_dir, g_config.cnhubert_path), help="覆盖config.cnhubert_path")
+parser.add_argument("-b", "--bert_path", type=str, default=os.path.join(script_dir, g_config.bert_path), help="覆盖config.bert_path")
 
 args = parser.parse_args()
 sovits_path = args.sovits_path
@@ -1280,8 +1281,14 @@ else:
 
 # 初始化模型
 cnhubert.cnhubert_base_path = cnhubert_base_path
-tokenizer = AutoTokenizer.from_pretrained(bert_path)
-bert_model = AutoModelForMaskedLM.from_pretrained(bert_path)
+# 修正路径：从脚本所在目录计算绝对路径
+script_dir = os.path.dirname(os.path.abspath(__file__))
+if not os.path.isabs(bert_path):
+    bert_path_abs = os.path.join(script_dir, bert_path)
+else:
+    bert_path_abs = bert_path
+tokenizer = AutoTokenizer.from_pretrained(bert_path_abs, local_files_only=True)
+bert_model = AutoModelForMaskedLM.from_pretrained(bert_path_abs, local_files_only=True)
 ssl_model = cnhubert.get_model()
 if is_half:
     bert_model = bert_model.half().to(device)
